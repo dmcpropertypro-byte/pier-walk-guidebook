@@ -113,6 +113,12 @@ body.chat-open{overflow:hidden}
 .gate-box button{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:13px 28px;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;width:100%;transition:.2s}
 .gate-box button:hover{background:var(--teal-dk)}
 .gate-error{color:#c0392b;font-size:.85rem;margin-top:8px;display:none}
+/* Language choice inside the sign-in box: the picker in the page header is behind the overlay */
+.gate-lang{display:flex;justify-content:flex-end;margin:-12px -8px 6px 0}
+.gate-lang label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:22px;padding:0 10px 0 12px;background:#fff;color:var(--teal-dk)}
+.gate-lang label:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px var(--border)}
+.gate-lang select{height:42px;border:0;outline:0;background:transparent;color:inherit;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+@media(min-width:460px){.gate-lang{margin-bottom:-44px}}
 
 @media(max-width:480px){
   .lang-bar{max-width:100%}
@@ -141,6 +147,20 @@ body.chat-open{overflow:hidden}
 
 <div id="gate-overlay">
   <div class="gate-box">
+    <div class="gate-lang">
+      <label>🌐
+        <select id="gateLang" aria-label="Language" onchange="setLang(this.value)">
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="pt" lang="pt">Português</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="it" lang="it">Italiano</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="zh" lang="zh">中文</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
+      </label>
+    </div>
     <div id="gate-form-view">
       <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/dmcpropertypro-byte/pier-walk-guidebook/main/images/logo.jpg" alt="Pier Walk">
       <h2 id="gate-title">Your free guidebook:
@@ -156,16 +176,16 @@ body.chat-open{overflow:hidden}
       <p id="gate-sub">Enter your name and email to open it.</p>
       <input type="text" id="guestName" placeholder="Your first name (required)">
       <input type="email" id="guestEmail" placeholder="Your email address (required)">
-      <button onclick="submitGate()">Access My Guidebook ✓</button>
+      <button id="gateBtn" onclick="submitGate()">Access My Guidebook ✓</button>
       <div class="gate-error" id="gateErr">Please enter a valid name and email address.</div>
     </div>
     <div id="gate-confirm-view" style="display:none;text-align:center;padding:12px 0">
       <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/dmcpropertypro-byte/pier-walk-guidebook/main/images/logo.jpg" alt="Pier Walk" style="width:80px;margin-bottom:16px">
       <div style="font-size:2.5rem;margin-bottom:12px">📧</div>
-      <h2 style="color:#00838f;margin-bottom:10px">Check your email!</h2>
-      <p style="color:#555;margin-bottom:8px">We sent a confirmation link to:</p>
+      <h2 id="gate-sent-title" style="color:#00838f;margin-bottom:10px">Check your email!</h2>
+      <p id="gate-sent-to" style="color:#555;margin-bottom:8px">We sent a confirmation link to:</p>
       <p id="gate-confirm-email" style="font-weight:700;color:#00838f;font-size:1.05rem;margin-bottom:16px"></p>
-      <p style="color:#666;font-size:.9rem;line-height:1.5">Click the link in the email to access your guidebook. Check your spam folder if you don't see it within a minute.</p>
+      <p id="gate-sent-help" style="color:#666;font-size:.9rem;line-height:1.5">Click the link in the email to access your guidebook. Check your spam folder if you don't see it within a minute.</p>
     </div>
   </div>
 </div>
@@ -1423,6 +1443,17 @@ async function pwcSubmitEmail() {
 
 const PIER_WALK_KB = "";
 const IS_GATED = true;
+// Sign-in box wording that isn't in CONTENT: the button while it sends, and the "check your email" screen.
+const GATE_SENT = {
+  en: ["Sending...", "Check your email!", "We sent a confirmation link to:", "Click the link in the email to access your guidebook. Check your spam folder if you don't see it within a minute."],
+  es: ["Enviando...", "¡Revisa tu correo!", "Enviamos un enlace de confirmación a:", "Haz clic en el enlace del correo para abrir tu guía. Si no lo ves en un minuto, revisa la carpeta de spam."],
+  pt: ["Enviando...", "Confira seu e-mail!", "Enviamos um link de confirmação para:", "Clique no link do e-mail para abrir seu guia. Se não aparecer em um minuto, verifique a pasta de spam."],
+  fr: ["Envoi...", "Vérifiez vos e-mails !", "Nous avons envoyé un lien de confirmation à :", "Cliquez sur le lien dans l'e-mail pour ouvrir votre guide. Si vous ne le voyez pas d'ici une minute, vérifiez vos courriers indésirables."],
+  it: ["Invio in corso...", "Controlla la tua e-mail!", "Abbiamo inviato un link di conferma a:", "Clicca sul link nell'e-mail per aprire la tua guida. Se non la vedi entro un minuto, controlla la cartella spam."],
+  de: ["Wird gesendet...", "Prüfen Sie Ihre E-Mails!", "Wir haben einen Bestätigungslink gesendet an:", "Klicken Sie auf den Link in der E-Mail, um Ihren Reiseführer zu öffnen. Falls Sie sie nicht innerhalb einer Minute sehen, prüfen Sie Ihren Spam-Ordner."],
+  zh: ["正在发送...", "请查看您的邮箱！", "我们已将确认链接发送至：", "请点击邮件中的链接打开您的指南。如果一分钟内没有收到，请检查垃圾邮件文件夹。"],
+  ja: ["送信中...", "メールをご確認ください", "確認用リンクを次の宛先に送信しました：", "メール内のリンクをクリックしてガイドブックを開いてください。1分以内に届かない場合は、迷惑メールフォルダをご確認ください。"]
+};
 const PROXY_SUBSCRIBE = "https://pier-walk-agent-stack.onrender.com/api/subscribe";
 
 let currentLang = 'en';
@@ -1454,14 +1485,18 @@ function setLang(lang) {
     const gs = document.getElementById('gate-sub');
     const gn = document.getElementById('guestName');
     const ge = document.getElementById('guestEmail');
-    const gb = document.querySelector('#gate-overlay button');
+    const gb = document.getElementById('gateBtn');
     const gp = document.querySelectorAll('#gate-points li');
     if (gt) gt.textContent = d.gate_title;
     gp.forEach((li, i) => { if (d.gate_points && d.gate_points[i]) li.textContent = d.gate_points[i]; });
     if (gs) gs.textContent = d.gate_sub;
     if (gn) gn.placeholder = d.gate_name;
     if (ge) ge.placeholder = d.gate_email;
-    if (gb) gb.textContent = d.gate_btn;
+    const sent = GATE_SENT[lang] || GATE_SENT.en;
+    if (gb) gb.textContent = gb.disabled ? sent[0] : d.gate_btn;
+    document.getElementById('gateErr').textContent = d.gate_err;
+    ['gate-sent-title', 'gate-sent-to', 'gate-sent-help'].forEach((id, i) => { document.getElementById(id).textContent = sent[i + 1]; });
+    document.getElementById('gateLang').value = lang;
   }
 
   // Rebuild tabs
@@ -1653,8 +1688,8 @@ async function submitGate() {
   errEl.style.display = 'none';
   guestName = name;
   // Show loading state on button
-  const btn = document.querySelector('#gate-overlay button');
-  if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+  const btn = document.getElementById('gateBtn');
+  if (btn) { btn.disabled = true; btn.textContent = GATE_SENT[currentLang][0]; }
   // Subscribe to Mailchimp via proxy
   let alreadySubscribed = false;
   let networkError = false;
@@ -1671,7 +1706,7 @@ async function submitGate() {
   // chat brain + transcript). Mailchimp opt-in above stays the gate UX.
   try { await pwcLead({ email: email, firstName: name }); } catch(e) {}
   // Re-enable button in all cases
-  if (btn) { btn.disabled = false; btn.textContent = 'Access My Guidebook ✓'; }
+  if (btn) { btn.disabled = false; btn.textContent = CONTENT[currentLang].gate_btn; }
   if (alreadySubscribed) {
     // Already subscribed — open guidebook immediately
     document.getElementById('gate-overlay').style.display = 'none';try{parent.postMessage({type:'pw-gate-unlocked'},'*')}catch(e){}
