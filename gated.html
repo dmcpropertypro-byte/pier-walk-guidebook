@@ -97,11 +97,17 @@ body.chat-open{overflow:hidden}
 .chat-input-row button:hover{background:var(--teal-dk)}
 
 /* GATE */
-#gate-overlay{position:fixed;inset:0;background:linear-gradient(135deg,var(--teal-dk),var(--teal));z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
-.gate-box{background:#fff;border-radius:16px;padding:32px 28px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+#gate-overlay{position:fixed;inset:0;background:linear-gradient(135deg,var(--teal-dk),var(--teal));z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.gate-box{background:#fff;border-radius:16px;margin:auto;padding:28px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.2)}
 .gate-box img{height:70px;margin:0 auto 18px;display:block}
-.gate-box h2{color:var(--teal-dk);font-size:1.5rem;margin-bottom:8px}
-.gate-box p{color:#666;margin-bottom:20px;font-size:.95rem}
+.gate-box h2{color:var(--teal-dk);font-size:1.4rem;line-height:1.3;margin-bottom:14px;white-space:pre-line}
+.gate-row{display:flex;align-items:center;gap:14px;text-align:left;margin:0 0 16px}
+.gate-box img.gate-face{flex:0 0 auto;width:84px;height:84px;margin:0;border-radius:50%;object-fit:cover;object-position:50% 16%;border:3px solid #fff;box-shadow:0 0 0 1px var(--border)}
+.gate-row ul{margin:0;padding-left:18px;min-width:0;color:#1c3440;font-size:.95rem;line-height:1.4}
+.gate-row li{margin:0 0 8px}
+.gate-row li:last-child{margin-bottom:0}
+.gate-row li::marker{color:var(--teal)}
+.gate-box p{color:#666;margin-bottom:14px;font-size:.95rem}
 .gate-box input{width:100%;border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-family:inherit;font-size:.95rem;margin-bottom:12px;outline:none}
 .gate-box input:focus{border-color:var(--teal)}
 .gate-box button{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:13px 28px;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;width:100%;transition:.2s}
@@ -137,8 +143,17 @@ body.chat-open{overflow:hidden}
   <div class="gate-box">
     <div id="gate-form-view">
       <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/dmcpropertypro-byte/pier-walk-guidebook/main/images/logo.jpg" alt="Pier Walk">
-      <h2 id="gate-title">Welcome to Pier Walk!</h2>
-      <p id="gate-sub">Enter your name and email to access your digital guidebook.</p>
+      <h2 id="gate-title">Your free guidebook:
+3 resources in one</h2>
+      <div class="gate-row">
+        <img class="gate-face" src="https://pier-walk-agent-stack.onrender.com/widget/bailey.jpg" alt="Bailey, our virtual concierge" onerror="this.style.display='none'">
+        <ul id="gate-points">
+          <li>The best of Deerfield Beach</li>
+          <li>Everything you need to know about Pier Walk</li>
+          <li>24/7 support from Bailey, our virtual concierge</li>
+        </ul>
+      </div>
+      <p id="gate-sub">Enter your name and email to open it.</p>
       <input type="text" id="guestName" placeholder="Your first name (required)">
       <input type="email" id="guestEmail" placeholder="Your email address (required)">
       <button onclick="submitGate()">Access My Guidebook ✓</button>
@@ -252,8 +267,9 @@ const CONTENT = {
     "chat_subtitle": "Ask me anything about your stay!",
     "hero_title": "Pier Walk Guest Guidebook",
     "hero_sub": "Deerfield Beach Island · Your home away from home",
-    "gate_title": "Welcome to Pier Walk!",
-    "gate_sub": "Enter your name and email to access your digital guidebook.",
+    "gate_title": "Your free guidebook:\n3 resources in one",
+    "gate_points": ["The best of Deerfield Beach", "Everything you need to know about Pier Walk", "24/7 support from Bailey, our virtual concierge"],
+    "gate_sub": "Enter your name and email to open it.",
     "gate_name": "Your first name (required)",
     "gate_email": "Your email address (required)",
     "gate_btn": "Access My Guidebook ✓",
@@ -384,8 +400,9 @@ const CONTENT = {
     "chat_subtitle": "¡Pregúntame lo que quieras!",
     "hero_title": "Guía del Huésped de Pier Walk",
     "hero_sub": "Deerfield Beach Island · Tu hogar lejos de casa",
-    "gate_title": "¡Bienvenido a Pier Walk!",
-    "gate_sub": "Ingresa tu nombre y correo para acceder a tu guía digital.",
+    "gate_title": "Tu guía gratis:\n3 recursos en uno",
+    "gate_points": ["Lo mejor de Deerfield Beach", "Todo lo que necesitas saber sobre Pier Walk", "Ayuda 24/7 de Bailey, nuestra conserje virtual"],
+    "gate_sub": "Ingresa tu nombre y correo para abrirla.",
     "gate_name": "Tu nombre (requerido)",
     "gate_email": "Tu correo electrónico (requerido)",
     "gate_btn": "Acceder a mi Guía ✓",
@@ -516,8 +533,9 @@ const CONTENT = {
     "chat_subtitle": "Pergunte o que quiser!",
     "hero_title": "Guia do Hóspede do Pier Walk",
     "hero_sub": "Deerfield Beach Island · Seu lar longe de casa",
-    "gate_title": "Bem-vindo ao Pier Walk!",
-    "gate_sub": "Digite seu nome e e-mail para acessar seu guia digital.",
+    "gate_title": "Seu guia grátis:\n3 recursos em um",
+    "gate_points": ["O melhor de Deerfield Beach", "Tudo o que você precisa saber sobre o Pier Walk", "Suporte 24/7 da Bailey, nossa concierge virtual"],
+    "gate_sub": "Digite seu nome e e-mail para abrir.",
     "gate_name": "Seu primeiro nome (obrigatório)",
     "gate_email": "Seu e-mail (obrigatório)",
     "gate_btn": "Acessar Meu Guia ✓",
@@ -648,8 +666,9 @@ const CONTENT = {
     "chat_subtitle": "Posez-moi vos questions !",
     "hero_title": "Guide du Visiteur Pier Walk",
     "hero_sub": "Deerfield Beach Island · Votre maison loin de chez vous",
-    "gate_title": "Bienvenue au Pier Walk !",
-    "gate_sub": "Entrez votre nom et e-mail pour accéder à votre guide numérique.",
+    "gate_title": "Votre guide gratuit :\n3 ressources en une",
+    "gate_points": ["Le meilleur de Deerfield Beach", "Tout ce qu'il faut savoir sur Pier Walk", "L'aide 24h/24 et 7j/7 de Bailey, notre concierge virtuelle"],
+    "gate_sub": "Entrez votre nom et votre e-mail pour l'ouvrir.",
     "gate_name": "Votre prénom (requis)",
     "gate_email": "Votre adresse e-mail (requis)",
     "gate_btn": "Accéder à Mon Guide ✓",
@@ -780,8 +799,9 @@ const CONTENT = {
     "chat_subtitle": "Chiedimi quello che vuoi!",
     "hero_title": "Guida per gli Ospiti di Pier Walk",
     "hero_sub": "Deerfield Beach Island · La tua casa lontano da casa",
-    "gate_title": "Benvenuto al Pier Walk!",
-    "gate_sub": "Inserisci il tuo nome e l'e-mail per accedere alla tua guida digitale.",
+    "gate_title": "La tua guida gratuita:\n3 risorse in una",
+    "gate_points": ["Il meglio di Deerfield Beach", "Tutto quello che devi sapere su Pier Walk", "Assistenza 24/7 da Bailey, la nostra concierge virtuale"],
+    "gate_sub": "Inserisci nome ed e-mail per aprirla.",
     "gate_name": "Il tuo nome (obbligatorio)",
     "gate_email": "Il tuo indirizzo e-mail (obbligatorio)",
     "gate_btn": "Accedi alla Mia Guida ✓",
@@ -912,8 +932,9 @@ const CONTENT = {
     "chat_subtitle": "Fragen Sie mich alles!",
     "hero_title": "Pier Walk Gästeführer",
     "hero_sub": "Deerfield Beach Island · Ihr Zuhause fern der Heimat",
-    "gate_title": "Willkommen im Pier Walk!",
-    "gate_sub": "Geben Sie Ihren Namen und Ihre E-Mail ein, um auf Ihren digitalen Reiseführer zuzugreifen.",
+    "gate_title": "Ihr kostenloser Reiseführer:\n3 in 1",
+    "gate_points": ["Das Beste von Deerfield Beach", "Alles, was Sie über Pier Walk wissen müssen", "Hilfe rund um die Uhr von Bailey, unserer virtuellen Concierge"],
+    "gate_sub": "Geben Sie Ihren Namen und Ihre E-Mail ein, um ihn zu öffnen.",
     "gate_name": "Ihr Vorname (erforderlich)",
     "gate_email": "Ihre E-Mail-Adresse (erforderlich)",
     "gate_btn": "Auf meinen Reiseführer zugreifen ✓",
@@ -1044,8 +1065,9 @@ const CONTENT = {
     "chat_subtitle": "随时向我提问！",
     "hero_title": "Pier Walk宾客指南",
     "hero_sub": "Deerfield Beach岛 · 您的第二个家",
-    "gate_title": "欢迎来到Pier Walk！",
-    "gate_sub": "输入您的姓名和电子邮件以访问您的数字指南。",
+    "gate_title": "您的免费指南：\n三合一",
+    "gate_points": ["Deerfield Beach 精选推荐", "关于 Pier Walk 您需要知道的一切", "虚拟礼宾 Bailey 全天候 24/7 为您服务"],
+    "gate_sub": "输入您的姓名和电子邮件即可打开。",
     "gate_name": "您的名字（必填）",
     "gate_email": "您的电子邮件地址（必填）",
     "gate_btn": "访问我的指南 ✓",
@@ -1176,8 +1198,9 @@ const CONTENT = {
     "chat_subtitle": "何でもお聞きください！",
     "hero_title": "Pier Walkゲストガイドブック",
     "hero_sub": "Deerfield Beachアイランド · あなたの第二の家",
-    "gate_title": "Pier Walkへようこそ！",
-    "gate_sub": "デジタルガイドブックにアクセスするには、お名前とメールアドレスを入力してください。",
+    "gate_title": "無料ガイドブック：\n3つの情報がひとつに",
+    "gate_points": ["Deerfield Beachのおすすめ情報", "Pier Walkについて知っておきたいことすべて", "バーチャルコンシェルジュBaileyによる24時間365日のサポート"],
+    "gate_sub": "お名前とメールアドレスを入力して開いてください。",
     "gate_name": "お名前（必須）",
     "gate_email": "メールアドレス（必須）",
     "gate_btn": "ガイドブックにアクセス ✓",
@@ -1432,7 +1455,9 @@ function setLang(lang) {
     const gn = document.getElementById('guestName');
     const ge = document.getElementById('guestEmail');
     const gb = document.querySelector('#gate-overlay button');
+    const gp = document.querySelectorAll('#gate-points li');
     if (gt) gt.textContent = d.gate_title;
+    gp.forEach((li, i) => { if (d.gate_points && d.gate_points[i]) li.textContent = d.gate_points[i]; });
     if (gs) gs.textContent = d.gate_sub;
     if (gn) gn.placeholder = d.gate_name;
     if (ge) ge.placeholder = d.gate_email;
