@@ -1366,6 +1366,7 @@ function pwcStartCards(tries) {
   }
   PWCards.render([{ kind: 'contact', title: 'Talk to Bailey', sub: 'PW Virtual Concierge · answers calls & texts 24/7', phone: '+17543458645', email: 'contact@pierwalkdeerfieldbeach.com' }], box, pwcCardsOpts());
   PWCards.quick((typeof IS_GATED !== 'undefined' && IS_GATED) ? ['Check availability', 'Pet-friendly stays', 'Things to do nearby'] : ['WiFi help', 'Check-out steps', 'Things to do nearby'], box, pwcCardsOpts());
+  box.scrollTop = 0;     // a new chat opens at the top of the welcome
 }
 function pwcShowCards(d) {
   try {
