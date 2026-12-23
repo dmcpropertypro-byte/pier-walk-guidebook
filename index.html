@@ -80,11 +80,13 @@ body.chat-open{overflow:hidden}
 /* Inside the OwnerRez page on a phone the frame's bottom is often off-screen, so the launcher sits at the TOP of the frame */
 .chat-fab.pwc-top{top:58px;bottom:auto;right:10px;padding:9px 14px;font-size:13px}
 .chat-header{background:var(--teal);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-radius:16px 16px 0 0;flex-shrink:0}
+.chat-face{width:42px;height:42px;flex:0 0 auto;border-radius:50%;object-fit:cover;object-position:50% 16%;border:2px solid rgba(255,255,255,.85);margin-right:11px;background:#dbe8ee}
+.chat-header-text{flex:1;min-width:0}
 .chat-header-text h3{font-size:1rem;margin-bottom:2px}
 .chat-header-text p{font-size:.8rem;opacity:.85}
 .chat-close{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:0 4px;line-height:1}
-.chat-messages{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:82%;padding:10px 14px;border-radius:16px;font-size:.9rem;line-height:1.5;word-break:break-word}
+.chat-messages{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 12px;display:flex;flex-direction:column}
+.msg{margin-bottom:10px;max-width:82%;padding:10px 14px;border-radius:16px;font-size:.9rem;line-height:1.5;word-break:break-word}
 .msg.bot{background:var(--light);color:#2a2a2a;align-self:flex-start;border-bottom-left-radius:4px}
 .msg.user{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .msg.typing{font-style:italic;opacity:.7}
@@ -267,6 +269,7 @@ body.chat-open{overflow:hidden}
 <!-- Chat Panel -->
 <div class="chat-panel" id="chatPanel">
   <div class="chat-header">
+    <img class="chat-face" src="https://pier-walk-agent-stack.onrender.com/widget/bailey.jpg" alt="" onerror="this.style.display='none'">
     <div class="chat-header-text">
       <h3 id="chatTitle">PW Virtual Concierge</h3>
       <p id="chatSubtitle">Ask me anything about your stay!</p>
@@ -1357,7 +1360,10 @@ window.addEventListener('message', function (e) {
 function pwcStartCards(tries) {
   tries = tries || 0;
   if (!window.PWCards) { if (tries < 8) setTimeout(function () { pwcStartCards(tries + 1); }, 500); return; }
-  var box = document.getElementById('chatMessages');
+  var box = document.getElementById('chatMessages'), early = box.querySelectorAll('.msg.bot');
+  if (PWCards.say && early.length === 1 && chatGreeted && chatGreetingText && !box.querySelector('.msg.user')) {
+    early[0].remove(); appendMsg('bot', chatGreetingText);
+  }
   PWCards.render([{ kind: 'contact', title: 'Talk to Bailey', sub: 'PW Virtual Concierge · answers calls & texts 24/7', phone: '+17543458645', email: 'contact@pierwalkdeerfieldbeach.com' }], box, pwcCardsOpts());
   PWCards.quick((typeof IS_GATED !== 'undefined' && IS_GATED) ? ['Check availability', 'Pet-friendly stays', 'Things to do nearby'] : ['WiFi help', 'Check-out steps', 'Things to do nearby'], box, pwcCardsOpts());
 }
@@ -1367,7 +1373,24 @@ function pwcShowCards(d) {
     var box = document.getElementById('chatMessages');
     if (d.cards && d.cards.length) PWCards.render(d.cards, box, pwcCardsOpts());
     PWCards.quick(d.quickReplies || [], box, pwcCardsOpts());
+    var said = box.querySelectorAll('.pwc-them'), last = said[said.length - 1];
+    if (last && d.cards && d.cards.length)     // tall cards: keep the start of Bailey's answer in view
+      box.scrollTop += last.getBoundingClientRect().top - box.getBoundingClientRect().top - 10;
   } catch (e) {}
+}
+// Text-message bubbles come from the same shared file as the cards (/widget/cards.js). If it hasn't loaded, the plain ones below are used.
+function pwcTyping() {
+  if (window.PWCards && PWCards.typing) return PWCards.typing(document.getElementById('chatMessages'), pwcCardsOpts());
+  const t = appendMsg('bot', '...'); t.classList.add('typing');
+  return t;
+}
+function pwcAnswer(typing, text) {
+  if (window.PWCards && PWCards.say) {     // the answer takes the dots' place (an email box may already sit below them)
+    typing.parentNode.insertBefore(appendMsg('bot', text), typing); typing.remove();
+    return;
+  }
+  typing.innerHTML = renderMarkdown(text);
+  typing.classList.remove('typing');
 }
 
 let pwcSession = '';
@@ -1441,10 +1464,9 @@ async function pwcSubmitEmail() {
     if (row) row.remove();
     if (pwcPendingQ) {
       const q = pwcPendingQ; pwcPendingQ = '';
-      const typing = appendMsg('bot', '...'); typing.classList.add('typing');
+      const typing = pwcTyping();
       const d = await pwcChatTurn(q);
-      typing.innerHTML = renderMarkdown(d.reply || 'All set! Ask me again and I\'ll check your reservation.');
-      typing.classList.remove('typing');
+      pwcAnswer(typing, d.reply || 'All set! Ask me again and I\'ll check your reservation.');
       chatHistory.push({role:'assistant', content: d.reply || ''});
       pwcShowCards(d);
     } else {
@@ -1464,6 +1486,7 @@ let currentSection = 'welcome';
 let chatHistory = [];
 let guestName = '';
 let chatGreeted = false;
+let chatGreetingText = '';
 
 function setLang(lang) {
   currentLang = lang;
@@ -1570,6 +1593,7 @@ function openChat() {
     const personalised = guestName
       ? greeting.replace('Welcome to', 'Welcome, ' + guestName + ', to').replace('Bienvenue', 'Bienvenue, ' + guestName + ',').replace('Bienvenido', 'Bienvenido, ' + guestName + ',').replace('Bem-vindo', 'Bem-vindo, ' + guestName + ',').replace('Benvenuto', 'Benvenuto, ' + guestName + ',').replace('Willkommen', 'Willkommen, ' + guestName + ',').replace('ようこそ', guestName + 'さん、ようこそ').replace('欢迎来到', '欢迎, ' + guestName + ', 来到')
       : greeting;
+    chatGreetingText = personalised;
     appendMsg('bot', personalised);
     pwcStartCards();
   }
@@ -1631,6 +1655,8 @@ function renderMarkdown(text) {
 }
 
 function appendMsg(role, text) {
+  if (window.PWCards && PWCards.say)
+    return PWCards.say(role === 'user' ? 'user' : 'bot', text, document.getElementById('chatMessages'), pwcCardsOpts());
   const div = document.createElement('div');
   div.className = 'msg ' + role;
   if (role === 'bot') {
@@ -1653,21 +1679,18 @@ async function sendMsg() {
   if (window.PWCards) PWCards.clearQuick();
   chatHistory.push({role:'user', content: text});
 
-  const typing = appendMsg('bot', '...');
-  typing.classList.add('typing');
+  const typing = pwcTyping();
 
   try {
     const data = await pwcChatTurn(text);
     const reply = data.reply || data.error || 'Sorry, I could not get a response right now.';
     if (data && data.needsEmail) pwcShowEmailForm(text);
-    typing.innerHTML = renderMarkdown(reply);
-    typing.classList.remove('typing');
+    pwcAnswer(typing, reply);
     chatHistory.push({role:'assistant', content: reply});
     pwcShowCards(data);
   } catch(e) {
-    typing.textContent = navigator.onLine ? 'Sorry, I could not connect right now. Please try again.' : "You're offline right now \u2014 the guidebook below still works. "
-        + "I'll be right here as soon as you reconnect.";
-    typing.classList.remove('typing');
+    pwcAnswer(typing, navigator.onLine ? 'Sorry, I could not connect right now. Please try again.' : "You're offline right now \u2014 the guidebook below still works. "
+        + "I'll be right here as soon as you reconnect.");
   }
 }
 
