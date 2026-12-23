@@ -108,6 +108,7 @@ body.chat-open{overflow:hidden}
 .gate-row li:last-child{margin-bottom:0}
 .gate-row li::marker{color:var(--teal)}
 .gate-box p{color:#666;margin-bottom:14px;font-size:.95rem}
+#gate-note{font-size:.8rem;line-height:1.4;margin:12px 0 0}
 .gate-box input{width:100%;border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-family:inherit;font-size:.95rem;margin-bottom:12px;outline:none}
 .gate-box input:focus{border-color:var(--teal)}
 .gate-box button{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:13px 28px;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;width:100%;transition:.2s}
@@ -178,14 +179,7 @@ body.chat-open{overflow:hidden}
       <input type="email" id="guestEmail" placeholder="Your email address (required)">
       <button id="gateBtn" onclick="submitGate()">Access My Guidebook ✓</button>
       <div class="gate-error" id="gateErr">Please enter a valid name and email address.</div>
-    </div>
-    <div id="gate-confirm-view" style="display:none;text-align:center;padding:12px 0">
-      <img loading="lazy" decoding="async" src="https://raw.githubusercontent.com/dmcpropertypro-byte/pier-walk-guidebook/main/images/logo.jpg" alt="Pier Walk" style="width:80px;margin-bottom:16px">
-      <div style="font-size:2.5rem;margin-bottom:12px">📧</div>
-      <h2 id="gate-sent-title" style="color:#00838f;margin-bottom:10px">Check your email!</h2>
-      <p id="gate-sent-to" style="color:#555;margin-bottom:8px">We sent a confirmation link to:</p>
-      <p id="gate-confirm-email" style="font-weight:700;color:#00838f;font-size:1.05rem;margin-bottom:16px"></p>
-      <p id="gate-sent-help" style="color:#666;font-size:.9rem;line-height:1.5">Click the link in the email to access your guidebook. Check your spam folder if you don't see it within a minute.</p>
+      <p id="gate-note">You'll also get emails from Pier Walk. Unsubscribe anytime.</p>
     </div>
   </div>
 </div>
@@ -1443,16 +1437,16 @@ async function pwcSubmitEmail() {
 
 const PIER_WALK_KB = "";
 const IS_GATED = true;
-// Sign-in box wording that isn't in CONTENT: the button while it sends, and the "check your email" screen.
-const GATE_SENT = {
-  en: ["Sending...", "Check your email!", "We sent a confirmation link to:", "Click the link in the email to access your guidebook. Check your spam folder if you don't see it within a minute."],
-  es: ["Enviando...", "¡Revisa tu correo!", "Enviamos un enlace de confirmación a:", "Haz clic en el enlace del correo para abrir tu guía. Si no lo ves en un minuto, revisa la carpeta de spam."],
-  pt: ["Enviando...", "Confira seu e-mail!", "Enviamos um link de confirmação para:", "Clique no link do e-mail para abrir seu guia. Se não aparecer em um minuto, verifique a pasta de spam."],
-  fr: ["Envoi...", "Vérifiez vos e-mails !", "Nous avons envoyé un lien de confirmation à :", "Cliquez sur le lien dans l'e-mail pour ouvrir votre guide. Si vous ne le voyez pas d'ici une minute, vérifiez vos courriers indésirables."],
-  it: ["Invio in corso...", "Controlla la tua e-mail!", "Abbiamo inviato un link di conferma a:", "Clicca sul link nell'e-mail per aprire la tua guida. Se non la vedi entro un minuto, controlla la cartella spam."],
-  de: ["Wird gesendet...", "Prüfen Sie Ihre E-Mails!", "Wir haben einen Bestätigungslink gesendet an:", "Klicken Sie auf den Link in der E-Mail, um Ihren Reiseführer zu öffnen. Falls Sie sie nicht innerhalb einer Minute sehen, prüfen Sie Ihren Spam-Ordner."],
-  zh: ["正在发送...", "请查看您的邮箱！", "我们已将确认链接发送至：", "请点击邮件中的链接打开您的指南。如果一分钟内没有收到，请检查垃圾邮件文件夹。"],
-  ja: ["送信中...", "メールをご確認ください", "確認用リンクを次の宛先に送信しました：", "メール内のリンクをクリックしてガイドブックを開いてください。1分以内に届かない場合は、迷惑メールフォルダをご確認ください。"]
+// Sign-in box wording that isn't in CONTENT: the button while it sends, and the line about our emails.
+const GATE_EXTRA = {
+  en: ["Sending...", "You'll also get emails from Pier Walk. Unsubscribe anytime."],
+  es: ["Enviando...", "También recibirás correos de Pier Walk. Puedes darte de baja cuando quieras."],
+  pt: ["Enviando...", "Você também receberá e-mails do Pier Walk. Cancele a inscrição quando quiser."],
+  fr: ["Envoi...", "Vous recevrez aussi des e-mails de Pier Walk. Désabonnez-vous à tout moment."],
+  it: ["Invio in corso...", "Riceverai anche e-mail da Pier Walk. Puoi annullare l'iscrizione in qualsiasi momento."],
+  de: ["Wird gesendet...", "Sie erhalten auch E-Mails von Pier Walk. Abmeldung jederzeit möglich."],
+  zh: ["正在发送...", "您还会收到 Pier Walk 的电子邮件，可随时退订。"],
+  ja: ["送信中...", "Pier Walkからのメールも届きます。いつでも配信停止できます。"]
 };
 const PROXY_SUBSCRIBE = "https://pier-walk-agent-stack.onrender.com/api/subscribe";
 
@@ -1492,10 +1486,10 @@ function setLang(lang) {
     if (gs) gs.textContent = d.gate_sub;
     if (gn) gn.placeholder = d.gate_name;
     if (ge) ge.placeholder = d.gate_email;
-    const sent = GATE_SENT[lang] || GATE_SENT.en;
-    if (gb) gb.textContent = gb.disabled ? sent[0] : d.gate_btn;
+    const extra = GATE_EXTRA[lang] || GATE_EXTRA.en;
+    if (gb) gb.textContent = gb.disabled ? extra[0] : d.gate_btn;
     document.getElementById('gateErr').textContent = d.gate_err;
-    ['gate-sent-title', 'gate-sent-to', 'gate-sent-help'].forEach((id, i) => { document.getElementById(id).textContent = sent[i + 1]; });
+    document.getElementById('gate-note').textContent = extra[1];
     document.getElementById('gateLang').value = lang;
   }
 
@@ -1689,36 +1683,23 @@ async function submitGate() {
   guestName = name;
   // Show loading state on button
   const btn = document.getElementById('gateBtn');
-  if (btn) { btn.disabled = true; btn.textContent = GATE_SENT[currentLang][0]; }
+  if (btn) { btn.disabled = true; btn.textContent = GATE_EXTRA[currentLang][0]; }
   // Subscribe to Mailchimp via proxy
-  let alreadySubscribed = false;
-  let networkError = false;
   try {
-    const resp = await fetch('https://pier-walk-agent-stack.onrender.com/api/subscribe', {
+    await fetch('https://pier-walk-agent-stack.onrender.com/api/subscribe', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ email, firstName: name })
     });
-    const data = await resp.json();
-    alreadySubscribed = data.alreadySubscribed === true;
-  } catch(e) { networkError = true; }
+  } catch(e) {}
   // Register the concierge chat session for this lead (identity for the
-  // chat brain + transcript). Mailchimp opt-in above stays the gate UX.
+  // chat brain + transcript).
   try { await pwcLead({ email: email, firstName: name }); } catch(e) {}
   // Re-enable button in all cases
   if (btn) { btn.disabled = false; btn.textContent = CONTENT[currentLang].gate_btn; }
-  if (alreadySubscribed) {
-    // Already subscribed — open guidebook immediately
-    document.getElementById('gate-overlay').style.display = 'none';try{parent.postMessage({type:'pw-gate-unlocked'},'*')}catch(e){}
-  } else if (networkError) {
-    // Network failure — open guidebook anyway (fail open) and silently subscribe
-    document.getElementById('gate-overlay').style.display = 'none';try{parent.postMessage({type:'pw-gate-unlocked'},'*')}catch(e){}
-  } else {
-    // New subscriber — show 'check your email' confirmation screen
-    document.getElementById('gate-form-view').style.display = 'none';
-    document.getElementById('gate-confirm-view').style.display = 'block';
-    document.getElementById('gate-confirm-email').textContent = email;
-  }
+  // Open the guidebook for everyone, even when sign-up fails: nobody waits on an email to get in.
+  document.getElementById('gate-overlay').style.display = 'none';
+  try { parent.postMessage({type:'pw-gate-unlocked'}, '*'); } catch(e) {}
 }
 
 // Init
